@@ -2,59 +2,274 @@
 <html lang="zh-CN"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>计算机司令部 · 公众号文章监控</title>
-<style>
+<style>/* Realhunter 投研资料库 · 统一主题 v1 */
+:root{
+  --bg:#f4f6fa; --card:#ffffff; --ink:#162032; --sub:#64708a; --muted:#93a0b8;
+  --line:#e5eaf2; --line-soft:#eef2f8;
+  --brand:#1f4d8f; --brand-2:#2f6fd0; --brand-soft:#eaf1fb;
+  --accent:#b8323a; --accent-soft:#fdf0f1;
+  --up:#c53030; --up-soft:#fdecec; --down:#1b7f4b; --down-soft:#e8f7ef;
+  --flat:#a56a14; --flat-soft:#fdf4e3;
+  --nav:#0f1b2e; --nav-ink:#c8d3e6;
+  --radius:14px; --shadow:0 1px 2px rgba(18,38,72,.04),0 8px 24px rgba(18,38,72,.05);
+  --shadow-hover:0 4px 12px rgba(31,77,143,.10),0 14px 32px rgba(18,38,72,.08);
+}
 *{box-sizing:border-box}
-body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#f5f6f8;color:#1a1d24;line-height:1.6}
-.wrap{max-width:960px;margin:0 auto;padding:24px 18px 60px}
-.crumb{font-size:13px;color:#6b7280;margin-bottom:14px}
-.crumb a{color:#1d4ed8;text-decoration:none}
-header h1{font-size:24px;margin:0 0 6px}
-.meta{color:#6b7280;font-size:13px}
-.stats{display:flex;gap:12px;margin:20px 0;flex-wrap:wrap}
-.stat{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:12px 20px;min-width:110px}
-.stat .n{font-size:24px;font-weight:700;color:#b91c1c}
-.stat .l{font-size:12px;color:#6b7280}
-.panel{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:14px 18px;margin-bottom:20px;font-size:13px;color:#4b5563}
-.panel b{color:#1a1d24}
-.month{font-size:17px;font-weight:700;color:#1c4fa1;margin:26px 0 12px;padding-left:4px;border-left:4px solid #1c4fa1}
-.day{background:#fff;border:1px solid #e5e7eb;border-radius:10px;margin-bottom:12px;overflow:hidden}
-.day-h{background:#fafafa;border-bottom:1px solid #eee;padding:9px 16px;display:flex;justify-content:space-between;align-items:center}
-.day-h .d{font-weight:700;font-size:14px}
-.day-h .c{color:#9ca3af;font-size:12px}
-.row{padding:10px 16px;border-bottom:1px solid #f3f4f6;display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:14.5px/1.75 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--brand);text-decoration:none;transition:color .15s}
+a:hover{color:var(--brand-2)}
+h1,h2,h3,h4{line-height:1.35;letter-spacing:-.01em}
+
+/* 顶部统一导航（浅色） */
+.rh-nav{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);box-shadow:0 2px 10px rgba(18,38,72,.04)}
+.rh-nav-in{max-width:1180px;margin:0 auto;padding:0 24px;height:58px;display:flex;align-items:center;gap:26px}
+.rh-brand{display:flex;align-items:center;gap:10px;color:var(--ink);font-weight:750;font-size:15.5px;letter-spacing:.02em;white-space:nowrap}
+.rh-brand:hover{color:var(--brand)}
+.rh-mark{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#4b8bf5,#2c5aa8);
+  display:inline-flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:#fff;
+  box-shadow:0 2px 8px rgba(75,139,245,.28)}
+.rh-brand small{font-size:11px;font-weight:500;color:var(--muted);margin-left:2px}
+.rh-links{display:flex;align-items:center;gap:4px;margin-left:auto;flex-wrap:nowrap}
+.rh-links a{color:var(--sub);font-size:13.5px;padding:7px 13px;border-radius:8px;white-space:nowrap;transition:.15s}
+.rh-links a:hover{color:var(--brand);background:var(--brand-soft)}
+.rh-links a.on{color:var(--brand);background:var(--brand-soft);font-weight:650;box-shadow:inset 0 0 0 1px #c9dcf7}
+.rh-tag{font-size:11px;color:var(--brand);background:var(--brand-soft);border:1px solid #d4e2f6;border-radius:20px;padding:2px 9px;white-space:nowrap}
+
+/* 主容器与页头 */
+.wrap{max-width:1180px;margin:0 auto;padding:30px 24px 72px}
+.hero{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:26px 30px;margin-bottom:20px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.hero:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;
+  background:linear-gradient(180deg,var(--brand-2),var(--brand) 60%,var(--accent))}
+.hero h1{font-size:26px;font-weight:750;margin:0 0 8px;color:var(--ink)}
+.hero h1 .ico{margin-right:6px}
+.sub,.meta{color:var(--sub);font-size:13px;margin:0}
+.meta a{color:var(--brand)}
+.hero .meta{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+.hero .meta span{display:inline-flex;align-items:center;gap:5px}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--brand-2);display:inline-block}
+.back,.crumb{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--sub);margin-bottom:14px}
+.back:hover,.crumb a:hover{color:var(--brand)}
+.crumb a{color:var(--sub)}
+.crumb a:hover{color:var(--brand)}
+.crumb .sep{color:var(--muted);margin:0 6px}
+.crumb b{color:var(--ink);font-weight:600}
+
+/* 统计卡 */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:0 0 20px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 20px;
+  box-shadow:var(--shadow);position:relative;overflow:hidden}
+.stat:before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:var(--brand-2)}
+.stat:nth-child(2):before{background:var(--brand)}
+.stat:nth-child(3):before{background:#5b7cb8}
+.stat:nth-child(4):before{background:var(--accent)}
+.stat .n{font-size:27px;font-weight:750;line-height:1.2;color:var(--ink);font-variant-numeric:tabular-nums}
+.stat .l{font-size:12px;color:var(--sub);margin-top:4px}
+
+/* 面板 / 说明 */
+.panel,.note,.notice,.box{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:15px 20px;margin-bottom:18px;box-shadow:var(--shadow);font-size:13px;color:#4a5872}
+.panel b,.note b,.notice b{color:var(--ink)}
+.note,.notice{background:#fcfaf2;border-color:#f0e6c8;color:#7a6428;border-left:4px solid #d9a638}
+.box{padding:22px 24px}
+.box h3{font-size:16px;font-weight:700;margin:0 0 14px;padding-bottom:10px;border-bottom:1px solid var(--line);
+  display:flex;align-items:center;gap:8px;color:var(--ink)}
+header h1{font-size:24px;font-weight:750;margin:0 0 6px}
+
+/* 区块标题 */
+h2{margin:28px 0 12px;font-size:18px;font-weight:700;display:flex;align-items:center;gap:9px;color:var(--ink)}
+h2:before{content:"";width:4px;height:18px;border-radius:2px;background:var(--brand-2)}
+.kw-tag{font-size:11.5px;font-weight:600;color:var(--brand);background:var(--brand-soft);
+  border-radius:20px;padding:2px 10px;margin-left:4px}
+.month{font-size:13px;font-weight:700;color:var(--brand);letter-spacing:.04em;margin:26px 0 12px;
+  display:flex;align-items:center;gap:10px}
+.month:after{content:"";flex:1;height:1px;background:var(--line)}
+
+/* 筛选按钮 */
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+.bar button{border:1px solid var(--line);background:var(--card);color:var(--sub);padding:7px 16px;
+  border-radius:9px;cursor:pointer;font-size:13px;font-weight:500;transition:.15s;font-family:inherit}
+.bar button:hover{border-color:var(--brand-2);color:var(--brand)}
+.bar button.on{background:var(--brand);color:#fff;border-color:var(--brand);box-shadow:0 2px 8px rgba(31,77,143,.22)}
+
+/* 表格（慧博研报） */
+.tbl-wrap{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  overflow:hidden;box-shadow:var(--shadow);margin-bottom:18px}
+table{width:100%;border-collapse:collapse;background:var(--card)}
+th,td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--line-soft);vertical-align:top;font-size:13px}
+th{background:#f0f4fa;color:var(--sub);font-weight:650;font-size:12px;letter-spacing:.03em;white-space:nowrap}
+tr:last-child td{border-bottom:none}
+tbody tr{transition:background .12s}
+tbody tr:hover td{background:#f7faff}
+.dir{white-space:nowrap;font-weight:650;font-size:12px;display:inline-block;
+  padding:3px 10px;border-radius:20px;line-height:1.4}
+.up{color:var(--up);background:var(--up-soft)}
+.down{color:var(--down);background:var(--down-soft)}
+.flat{color:var(--flat);background:var(--flat-soft)}
+.name{font-weight:650;color:var(--ink);font-size:13.5px}
+.org{color:var(--muted);font-size:11.5px;display:inline-block;margin-top:3px}
+.abs{color:#4c5a72;font-size:12.5px;line-height:1.75}
+.stk{color:var(--brand);font-size:12px;line-height:1.75;max-width:240px}
+.hide{display:none}
+
+/* 日期列表（索引页） */
+.dlist{display:flex;flex-direction:column;gap:9px;margin-top:16px}
+.dit,.d-item{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);
+  border-radius:11px;padding:14px 18px;text-decoration:none;color:var(--ink);
+  box-shadow:0 1px 2px rgba(18,38,72,.03);transition:.18s}
+.dit:hover,.d-item:hover{border-color:#b8cdea;box-shadow:var(--shadow-hover);transform:translateY(-1px);color:var(--ink)}
+.dit .dt{font-weight:650;color:var(--ink);font-size:14.5px;display:flex;align-items:center;gap:8px}
+.dit .dc{color:var(--sub);font-size:12.5px;margin-left:auto;white-space:nowrap}
+.dit:hover .dc{color:var(--brand)}
+.d-item .d-date{font-variant-numeric:tabular-nums;color:var(--brand);font-size:13px;font-weight:650;min-width:172px}
+.d-item .d-title{flex:1;font-size:14px;font-weight:550}
+.d-item .d-tag{font-size:11.5px;color:var(--accent);background:var(--accent-soft);padding:3px 10px;border-radius:20px;white-space:nowrap}
+
+/* 公众号页 */
+.day{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:12px;
+  overflow:hidden;box-shadow:0 1px 2px rgba(18,38,72,.03)}
+.day-h{background:#f7f9fd;border-bottom:1px solid var(--line);padding:10px 18px;
+  display:flex;justify-content:space-between;align-items:center}
+.day-h .d{font-weight:700;font-size:14px;color:var(--ink);font-variant-numeric:tabular-nums}
+.day-h .c{color:var(--muted);font-size:12px;background:#fff;border:1px solid var(--line);border-radius:20px;padding:1px 9px}
+.row{padding:11px 18px;border-bottom:1px solid var(--line-soft);display:flex;gap:9px;align-items:center;flex-wrap:wrap;transition:.12s}
 .row:last-child{border-bottom:none}
-.row:hover{background:#fafafa}
-.ttl{color:#1d4ed8;text-decoration:none;font-size:14px}
-.ttl:hover{text-decoration:underline}
-.cat{font-size:11px;color:#6b7280;background:#f3f4f6;border-radius:4px;padding:1px 7px}
-.badge{font-size:10px;border-radius:4px;padding:1px 6px;white-space:nowrap}
-.badge.orig{color:#15803d;background:#dcfce7}
-.badge.snap{color:#1d4ed8;background:#dbeafe}
-.badge.srch{color:#b45309;background:#fef3c7}
-footer{margin-top:30px;font-size:12px;color:#9ca3af;line-height:1.8}
-.hub-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;margin-top:18px}
-.card{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:18px;display:block;text-decoration:none;color:inherit;transition:all .18s}
-.card:hover{border-color:#1d4ed8;box-shadow:0 4px 16px rgba(29,78,216,.1);transform:translateY(-2px)}
-.card .tt{font-size:17px;font-weight:700;color:#1c4fa1;display:flex;align-items:center;gap:8px}
-.card .ds{font-size:12px;color:#6b7280;margin:8px 0 12px}
-.card .st{font-size:12px;color:#374151}
-.card .st b{color:#b91c1c;font-size:15px}
+.row:hover{background:#f8fbff}
+.ttl{color:var(--ink);font-size:14px;font-weight:550}
+.ttl:hover{color:var(--brand-2);text-decoration:underline}
+.cat{font-size:11px;color:var(--sub);background:#f1f4f9;border-radius:5px;padding:2px 8px}
+.badge{font-size:10.5px;border-radius:5px;padding:2px 7px;white-space:nowrap;font-weight:600}
+.badge.orig{color:var(--down);background:var(--down-soft)}
+.badge.snap{color:var(--brand);background:var(--brand-soft)}
+.badge.srch{color:var(--flat);background:var(--flat-soft)}
+.hub-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px;margin:18px 0}
+.hub-grid .card,.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:20px 22px;display:block;text-decoration:none;color:inherit;box-shadow:var(--shadow);transition:.18s}
+.hub-grid .card:hover{border-color:#a9c6ee;box-shadow:var(--shadow-hover);transform:translateY(-2px)}
+.card .tt,.card h3{font-size:16.5px;font-weight:700;color:var(--ink);margin:0 0 8px;display:flex;align-items:center;gap:8px}
+.card .ds{font-size:12.5px;color:var(--sub);margin:0 0 14px}
+.card .st{font-size:12px;color:var(--sub);padding-top:12px;border-top:1px solid var(--line-soft)}
+.card .st b{color:var(--brand);font-size:14px;font-variant-numeric:tabular-nums}
+.fav-sec{margin-top:28px}
+.fav-title{font-size:16px;font-weight:700;color:var(--ink);margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.fav-title:before{content:"";width:4px;height:17px;border-radius:2px;background:var(--accent)}
+.fav-count{font-size:12px;font-weight:400;color:var(--muted)}
+.fav-list{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.fav-item{padding:13px 20px;border-bottom:1px solid var(--line-soft)}
+.fav-item:last-child{border-bottom:none}
+.fav-head{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.fav-acct{font-size:11px;color:var(--brand);background:var(--brand-soft);border-radius:5px;padding:2px 8px}
+.fav-date{font-size:11px;color:var(--muted)}
+.fav-note{font-size:12.5px;color:var(--sub);margin-top:6px}
+
+/* 上证报单日页 */
+header{background:linear-gradient(125deg,#ffffff 0%,#f6f9fe 60%,#eef4fc 100%);color:var(--ink);
+  border:1px solid var(--line);border-radius:var(--radius);padding:30px 34px;margin-bottom:18px;
+  box-shadow:var(--shadow);position:relative;overflow:hidden}
+header:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;
+  background:linear-gradient(180deg,var(--accent),#d96b72)}
+header h1{color:var(--ink);font-size:26px;font-weight:750;letter-spacing:.02em;margin-bottom:7px}
+header .sub{color:var(--sub);font-size:14px}
+header .stats{margin-top:16px;display:inline-block;font-size:12.5px;background:var(--accent-soft);
+  padding:6px 15px;border-radius:20px;color:var(--accent);border:1px solid #f3d8db}
+.nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px;position:sticky;top:58px;
+  background:rgba(244,246,250,.94);backdrop-filter:blur(8px);padding:10px 0;z-index:20}
+.nav-chip{background:#fff;border:1px solid var(--line);border-radius:20px;padding:6px 14px;
+  font-size:12.5px;color:var(--sub);text-decoration:none;transition:.15s;box-shadow:0 1px 2px rgba(18,38,72,.03)}
+.nav-chip:hover{background:var(--brand);color:#fff;border-color:var(--brand)}
+.nav-chip b{color:var(--brand)}
+.nav-chip:hover b,.nav-chip:hover .cnt{color:#fff}
+.nav-chip .cnt{color:var(--muted);font-size:11.5px}
+section{margin-bottom:30px}
+.sec-head{display:flex;align-items:center;gap:12px;border-bottom:2px solid var(--line);
+  padding-bottom:10px;margin-bottom:16px}
+.sec-no{background:var(--brand);color:#fff;font-size:12.5px;font-weight:650;padding:3px 11px;border-radius:7px}
+.sec-head h2{font-size:18px;margin:0}
+.sec-head h2:before{display:none}
+.sec-cnt{margin-left:auto;font-size:12px;color:var(--muted)}
+.card{margin-bottom:12px}
+.card .meta{font-size:12px;color:var(--muted);margin-bottom:12px}
+.card .meta a{color:var(--brand)}
+.body p{font-size:15px;color:#314057;margin-bottom:11px;text-align:justify}
+.cont-note{font-size:13px !important;color:var(--brand) !important;background:var(--brand-soft);
+  border-left:3px solid var(--brand);padding:7px 13px;border-radius:0 6px 6px 0}
+.chip{background:var(--accent-soft);color:var(--accent);border:1px solid #f3d8db;border-radius:5px;
+  padding:1px 7px;font-size:11px;margin-left:4px}
+.rest{display:none}
+.card.open .rest{display:block}
+.expand-btn{margin-top:4px;background:#fff;border:1px solid #c9d8ee;color:var(--brand);
+  font-size:12.5px;font-weight:600;padding:6px 18px;border-radius:20px;cursor:pointer;transition:.15s;font-family:inherit}
+.expand-btn:hover{background:var(--brand);color:#fff;border-color:var(--brand)}
+footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);
+  text-align:center;font-size:12px;color:var(--muted);line-height:1.9}
+
+/* 首页门户（浅色） */
+.portal-hero{background:linear-gradient(120deg,#ffffff 0%,#f4f8ff 58%,#eaf2fe 100%);
+  color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:40px 42px;margin-bottom:24px;
+  position:relative;overflow:hidden;box-shadow:var(--shadow)}
+.portal-hero:before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;
+  background:linear-gradient(180deg,var(--brand-2),var(--brand) 65%,var(--accent))}
+.portal-hero:after{content:"";position:absolute;right:-60px;top:-90px;width:320px;height:320px;
+  border-radius:50%;background:radial-gradient(circle,rgba(90,150,255,.14),transparent 70%)}
+.portal-hero .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:11.5px;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--brand);background:#fff;border:1px solid #c9dcf7;
+  padding:4px 12px;border-radius:20px;margin-bottom:16px}
+.portal-hero h1{font-size:34px;font-weight:800;margin:0 0 10px;color:var(--ink);letter-spacing:-.02em}
+.portal-hero .lead{color:var(--sub);font-size:14.5px;max-width:680px;margin:0}
+.portal-hero .chips{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.portal-hero .chips span{font-size:12px;color:var(--sub);background:#fff;
+  border:1px solid var(--line);padding:5px 13px;border-radius:20px}
+.portal-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+.portal-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:24px 26px;text-decoration:none;color:inherit;display:flex;flex-direction:column;
+  box-shadow:var(--shadow);transition:.2s;position:relative;overflow:hidden}
+.portal-card:before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:var(--brand-2)}
+.portal-card.c2:before{background:var(--accent)}
+.portal-card.c3:before{background:#2b8a6b}
+.portal-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-hover);border-color:#adc8ee}
+.portal-card .ic{width:42px;height:42px;border-radius:11px;background:var(--brand-soft);color:var(--brand);
+  display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:14px}
+.portal-card.c2 .ic{background:var(--accent-soft);color:var(--accent)}
+.portal-card.c3 .ic{background:#e7f6ef;color:#2b8a6b}
+.portal-card h3{font-size:18px;font-weight:750;margin:0 0 6px;color:var(--ink)}
+.portal-card .d{font-size:13px;color:var(--sub);line-height:1.7;margin:0 0 16px;flex:1}
+.portal-card .f{display:flex;align-items:center;justify-content:space-between;font-size:12px;
+  color:var(--muted);padding-top:14px;border-top:1px solid var(--line-soft)}
+.portal-card .f b{font-size:15px;color:var(--brand);font-variant-numeric:tabular-nums}
+.portal-card .arrow{color:var(--brand);font-weight:700;transition:transform .18s}
+.portal-card:hover .arrow{transform:translateX(4px)}
+.portal-foot{margin-top:26px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  font-size:12px;color:var(--muted)}
+
+@media(max-width:760px){
+  .rh-nav-in{padding:0 14px;gap:12px}.rh-brand small,.rh-tag{display:none}
+  .rh-links a{padding:6px 9px;font-size:12.5px}
+  .wrap{padding:20px 14px 56px}.hero,.panel,.box{padding:18px}
+  .portal-hero{padding:28px 22px}.portal-hero h1{font-size:26px}
+  th,td{padding:9px 10px;font-size:12px}.stk{max-width:none}
+}
+@media print{.rh-nav,.nav,.expand-btn{display:none}body{background:#fff}.rest{display:block !important}}
 </style></head><body>
+<nav class="rh-nav"><div class="rh-nav-in"><a class="rh-brand" href="index.html"><span class="rh-mark">R</span>Realhunter <small>投研资料库</small></a><div class="rh-links"><a href="index.html">总览</a><a href="hibor.html">慧博研报</a><a href="cnstock.html">每日上证报</a><a href="gzh-monitor.html" class="on">公众号库</a></div><span class="rh-tag">自动更新</span></div></nav>
 <div class="wrap">
-<div class="crumb"><a href="index.html#/product">研究总览</a> › <a href="gzh-monitor.html">公众号监控库</a> › 计算机司令部</div>
-<header><h1>💻 计算机司令部 · 文章监控</h1>
-<div class="meta">国联民生计算机 · AI应用与国产算力 · 数据源：今天看啥镜像站 · 自动更新于 2026-12-31 09:30 · 覆盖近3个月</div></header>
+<div class="crumb"><a href="index.html">研究总览</a><span class="sep">›</span><a href="gzh-monitor.html">公众号监控库</a><span class="sep">›</span><b>计算机司令部</b></div>
+<div class="hero"><h1>💻 计算机司令部 · 文章监控</h1>
+<div class="meta"><span><i class="dot"></i>国联民生计算机 · AI应用与国产算力</span><span>数据源：今天看啥镜像站</span><span>自动更新于 2026-12-31 10:24</span><span>覆盖近3个月</span></div></div>
 <div class="stats">
 <div class="stat"><div class="n">0</div><div class="l">今日新增</div></div>
 <div class="stat"><div class="n">57</div><div class="l">近3月收录</div></div>
 <div class="stat"><div class="n">13</div><div class="l">覆盖天数</div></div>
-<div class="stat"><div class="n">45</div><div class="l">原文直链</div></div>
+<div class="stat"><div class="n">50</div><div class="l">原文直链</div></div>
 </div>
 <div class="panel"><b>链接说明：</b><span class="badge orig">原文</span> 为已核实的微信原文直链，点击直达；
 <span class="badge snap">快照</span> 为未取得直链文章的全文快照存档（托管在 GitHub Pages 的网页，非 mp.weixin.qq.com）；
 <span class="badge srch">检索</span> 为未取得直链也暂无快照的文章，点击在微信中检索标题定位原文。
 所有链接点击即可在新窗口打开。文章版权归原公众号所有，本页仅作检索监控用途。</div>
-<div class="month">2026-12</div><section class="day"><div class="day-h"><span class="d">2026-12-28</span><span class="c">2 篇</span></div><div class="row"><a class="ttl" href="https://www.baidu.com/s?wd=%E3%80%90%E5%9B%BD%E8%81%94%E6%B0%91%E7%94%9F%E8%AE%A1%E7%AE%97%E6%9C%BA%E3%80%91AI%E6%97%B6%E4%BB%A3%EF%BC%8CCEaaS%E6%88%96%E6%88%90%E4%B8%BA%E5%A4%A7%E5%9B%BD%E6%94%BB%E9%98%B2%E9%87%8D%E8%A6%81%E7%BB%84%E6%88%90%E9%83%A8%E5%88%86" target="_blank" rel="noopener">【国联民生计算机】AI时代，CEaaS或成为大国攻防重要组成部分</a><span class="badge srch">检索</span></div><div class="row"><a class="ttl" href="https://www.baidu.com/s?wd=%E3%80%90%E5%9B%BD%E8%81%94%E6%B0%91%E7%94%9F%E8%AE%A1%E7%AE%97%E6%9C%BA%E3%80%91%E4%BB%8E%E9%93%B6%E4%BC%81%E4%BA%92%E8%81%94%E5%AE%89%E5%85%A8%E4%BA%8B%E4%BB%B6%E7%9C%8BAI%E6%97%B6%E4%BB%A3%E7%9A%84%E4%BC%81%E4%B8%9A%E5%AE%89%E5%85%A8" target="_blank" rel="noopener">【国联民生计算机】从银企互联安全事件看AI时代的企业安全</a><span class="badge srch">检索</span></div></section><section class="day"><div class="day-h"><span class="d">2026-12-27</span><span class="c">1 篇</span></div><div class="row"><a class="ttl" href="https://www.baidu.com/s?wd=%E5%8D%8E%E4%B8%BA%E6%98%87%E8%85%BE%2B%E6%A8%A1%E7%AE%97%E5%8D%8F%E5%90%8C%E7%B3%BB%E5%88%97%E6%B7%B1%E5%BA%A6%EF%BC%9A%E4%BB%8E%E7%94%9F%E4%BA%A7%E7%BA%A7%E6%8E%A8%E7%90%86%E5%88%B0%E9%A2%84%E8%AE%AD%E7%BB%83%E9%AA%8C%E8%AF%81%EF%BD%9C%E5%9B%BD%E8%81%94%E6%B0%91%E7%94%9F%E8%AE%A1%E7%AE%97%E6%9C%BA" target="_blank" rel="noopener">华为昇腾+模算协同系列深度：从生产级推理到预训练验证｜国联民生计算机</a><span class="badge srch">检索</span></div></section><section class="day"><div class="day-h"><span class="d">2026-12-21</span><span class="c">1 篇</span></div><div class="row"><a class="ttl" href="https://www.baidu.com/s?wd=%E3%80%90%E5%9B%BD%E8%81%94%E6%B0%91%E7%94%9F%E8%AE%A1%E7%AE%97%E6%9C%BA%E3%80%91OpenAI%20%E5%82%AC%E5%8C%96%E5%85%B7%E8%BA%AB%E6%99%BA%E8%83%BD%E5%8A%A0%E9%80%9F%E8%B7%83%E8%BF%87%E4%BB%8E%200%20%E5%88%B0%201%20%E7%9A%84%E6%8B%90%E7%82%B9" target="_blank" rel="noopener">【国联民生计算机】OpenAI 催化具身智能加速跃过从 0 到 1 的拐点</a><span class="badge srch">检索</span></div></section><section class="day"><div class="day-h"><span class="d">2026-12-15</span><span class="c">1 篇</span></div><div class="row"><a class="ttl" href="https://mp.weixin.qq.com/s?__biz=MjM5NjM2MzQwMQ==&amp;mid=2650846104&amp;idx=1&amp;sn=d0b85c388d2cbd4a021ef7825e14e6e8&amp;chksm=bc111ab9f7d1aace8978c5b620410765d75e8d81e56b787688a956d40f03abb3acf926e360c2#rd" target="_blank" rel="noopener">江苏北人深度：具身智能焊接机器人“皇冠上的明珠”｜国联民生计算机&amp;机械</a><span class="badge orig">原文</span></div></section><section class="day"><div class="day-h"><span class="d">2026-12-14</span><span class="c">2 篇</span></div><div class="row"><a class="ttl" href="https://mp.weixin.qq.com/s?__biz=MjM5NjM2MzQwMQ==&amp;mid=2650845874&amp;idx=1&amp;sn=c5bacedb875393c62a117e3a151fdf52&amp;chksm=bc4ff6d3a55e682bdd28d62450da2404664ca06cf45566f569e71e07736eb632755998e208b3#rd" target="_blank" rel="noopener">【国联民生AI体验官】GPT-6.3 Astra到底怎么样？我们第一时间实测</a><span class="badge orig">原文</span></div><div class="row"><a class="ttl" href="https://mp.weixin.qq.com/s?__biz=MjM5NjM2MzQwMQ==&amp;mid=2650845846&amp;idx=1&amp;sn=c10afbc0552984513bd8ea8a0f285067&amp;chksm=bcd42539e41bd220f2adcdb3d7601980fc31ba6914ab6028839eb15d3723c4bf1ca27cae4c0d#rd" target="_blank" rel="noopener">MiniMax M4:中国模算协同又一里程碑｜国联民生计算机</a><span class="badge orig">原文</span></div></section><section class="day"><div class="day-h"><span class="d">2026-12-13</span><span class="c">2 篇</span></div><div class="row"><a class="ttl" href="https://www.baidu.com/s?wd=%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD%E5%8D%8A%E6%9C%88%E5%88%8A%E7%AC%AC187%E6%9C%9F%EF%BC%882026.12.12%EF%BC%89" target="_blank" rel="noopener">人工智能半月刊第187期（2026.12.12）</a><span class="badge srch">检索</span></div><div class="row"><a class="ttl" href="https://mp.weixin.qq.com/s?__biz=MjM5NjM2MzQwMQ==&amp;mid=2650845794&amp;idx=2&amp;sn=3a24a8e91f269bb0d58930f2a8435e76&amp;chksm=bcc6de669172e971fdf69442b3b0824a9b73a8dc810e317dbb835422c40893730c8bd4299145#rd" target="_blank" rel="noopener">【国联民生计算机】国内外大模型与AI应用数据跟踪261208</a><span class="badge orig">原文</span></div></section><section class="day"><div class="day-h"><span class="d">2026-12-09</span><span class="c">7 篇</span></div><div class="row"><a class="ttl" href="https://mp.weixin.qq.com/s?__biz=MjM5NjM2MzQwMQ==&amp;mid=2650845790&amp;idx=1&amp;sn=54cfe5beba5c63f1363990e5a9eb3be8&amp;chksm=bc18acdd7579d99db061080af3a0545d215232519acafb8e465caaa8b5a53c0215b215033752#rd" target="_blank" rel="noopener">【国联民生计算机】密码体系加速变革，AI 或成金融终端设备更新推手</a><span class="badge orig">原文</span></div><div class="row"><a class="ttl" href="https://mp.weixin.qq.com/s?__biz=MjM5NjM2MzQwMQ==&amp;mid=2650845785&amp;idx=1&amp;sn=153fc95ae1fb369c1a21038da8e0b0c3&amp;chksm=bcd3b75705004b588c38e5e40160d95147fd6a40ac54ecec58b67fe52e2ea7b522b7878400f8#rd" target="_blank" rel="noopener">中国模算协同：“曲率引擎已经吹动了发丝”｜国联民生计算机</a><span class="badge orig">原文</span></div><div class="row"><a class="ttl" href="https://mp.weixin.qq.com/s?__biz=MjM5NjM2MzQwMQ==&amp;mid=2650845742&amp;idx=1&amp;sn=21f45a1ef1c0117479a924e93d4ac527&amp;chksm=bcbfd67956c853c981776b855fd50aa03932d6a31cc44eed33c96531ede7be538fa692707273#rd" target="_blank" rel="noopener">【国联民生计算机】MiniMax M4：119元套餐背后的Token经济账实测对比</a><span class="badge orig">原文</span></div><div class="row"><a class="ttl" href="https://mp.weixin.qq.com/s?__biz=MjM5NjM2MzQwMQ==&amp;mid=2650845731&amp;idx=1&amp;sn=195a1c36327cb8e4833c482f88b13f44&amp;chksm=bcfd6b36efdaa9a4d56a6a2ea375877fb451a00b90ee6b926dd2f6400a210280e4deb2dc2f89#rd" target="_blank" rel="noopener">【国联民生AI体验官】Minimax M4 实测：中国模算协同又一里程碑</a><span class="badge orig">原文</span></div><div class="row"><a class="ttl" href="https://mp.weixin.qq.com/s?__biz=MjM5NjM2MzQwMQ==&amp;mid=2650845673&amp;idx=1&amp;sn=1c71c89ce6ed9f9c40d71dfe52f77a47&amp;chksm=bc4d07aaf5dfa732610c41d7e7f091f11fcd6d69985bb1b3a59f0d9c982fc530f18216f01580#rd" target="_blank" rel="noopener">【国联民生计算机】再谈后量子密码：AI时代的“千年虫”</a><span class="badge orig">原文</span></div><div class="row"><a class="ttl" href="https://mp.weixin.qq.com/s?__biz=MjM5NjM2MzQwMQ==&amp;mid=2650845667&amp;idx=1&amp;sn=e83f01adf78a631b19b54b51e365bc27&amp;chksm=bcf93ba7c4788e2c69d0f7c7b6dfa1fe928df902c1b9e2aeeb30e694cf32a2494e2e2be3c645#rd" target="_blank" rel="noopener">华为昇腾+DeepSeek打造模算协同标杆：国模+国芯走向“推理平权”｜国联民生计算机</a><span class="badge orig">原文</span></div><div class="row"><a class="ttl" href="https://mp.weixin.qq.com/s?__biz=MjM5NjM2MzQwMQ==&amp;mid=2650845663&amp;idx=1&amp;sn=97d12d676c32b76f84708bc71b127813&amp;chksm=bce174e883551704f01827d63c988ac79e1fa460475d89cdfaf00de64c0a182e19b98446e793#rd" target="_blank" rel="noopener">考拉悠然（世界模型开源第一）领导在国联民生计算机论坛上的演讲</a><span class="badge orig">原文</span></div></section><section class="day"><div class="day-h"><span class="d">2026-12-02</span><span class="c">8 篇</span></div><div class="row"><a class="ttl" href="https://mp.weixin.qq.com/s?__biz=MjM5NjM2MzQwMQ==&amp;mid=2650845662&amp;idx=1&amp;sn=6c0d090f4c5e3c3b6bf9dcba3410e09f&amp;chksm=bc540de4e018594a7c81dcea84406441aa97ca0cc275b2033f03faa3aa3de9ea0fa947014a3c#rd" target="_blank" rel="noopener">【国联民生计算机】云天励飞领导在国联民生策略会的演讲</a><span class="badge orig">原文</span></div><div class="row"><a class="ttl" href="https://mp.weixin.qq.com/s?__biz=MjM5NjM2MzQwMQ==&amp;mid=2650845636&amp;idx=1&amp;sn=458b6ed58c0fa7c7e7ef4a1ae783858d&amp;chksm=bca26593fd853f76d9d41fa83b8aca60cb97f904732431b826eecdac8d655b8283f1492eaea0#rd" target="_blank" rel="noopener">江苏北人具身智能负责人在国联民生策略会的演讲</a><span class="badge orig">原文</span></div><div class="row"><a class="ttl" href="https://mp.weixin.qq.com/s?__biz=MjM5NjM2MzQwMQ==&amp;mid=2650845630&amp;idx=1&amp;sn=ba1396f11d5912ae0b7788fd181eff05&amp;chksm=bc17d34f2f02ed8bf9a315063b6719c27a0fce33c6bcec6494570141d7230d962bb740841902#rd" target="_blank" rel="noopener">前字节跳动OHAYOO负责人、光环鲲维创始人在国联民生策略会的演讲</a><span class="badge orig">原文</span></div><div class="row"><a class="ttl" href="https://mp.weixin.qq.com/s?__biz=MjM5NjM2MzQwMQ==&amp;mid=2650845544&amp;idx=1&amp;sn=41b65d9af423550d532c400b0eda1a29&amp;chksm=bc04f081b9551a426b4559944f354415f2d89dff45e804f8a84d15d82dea553f1504ac1d38a6#rd" target="_blank" rel="noopener">优博讯深度：华为基座低估高增，从端侧AI迈向全球机器人大浪潮｜国联民生计算机</a><span class="badge orig">原文</span></div><div class="row"><a class="ttl" href="https://mp.weixin.qq.com/s?__biz=MjM5NjM2MzQwMQ==&amp;mid=2650845515&amp;idx=1&amp;sn=7a56a653bce7c8c255a53907a9bf38fb&amp;chksm=bc56155909780ce64606b5b67b960bd2a5c11f63af1d62fc03e8232d36d22459b7d2eadc17c5#rd" target="_blank" rel="noopener">第三次强调国产AI当自强：华为昇腾、寒武纪与模算协同｜国联民生计算机</a><span class="badge orig">原文</span></div><div class="row"><a class="ttl" href="https://www.baidu.com/s?wd=%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD%E5%8D%8A%E6%9C%88%E5%88%8A%E7%AC%AC186%E6%9C%9F%EF%BC%882026.11.26%EF%BC%89" target="_blank" rel="noopener">人工智能半月刊第186期（2026.11.26）</a><span class="badge srch">检索</span></div><div class="row"><a class="ttl" href="https://mp.weixin.qq.com/s?__biz=MjM5NjM2MzQwMQ==&amp;mid=2650845485&amp;idx=2&amp;sn=0f891f310028e8a7e3d84a1224c2d3b6&amp;chksm=bc215a6b17ce402d2779123d061c0c5aed19f217b64abd25903687817108838d668665881d36#rd" target="_blank" rel="noopener">【国联民生计算机】国内外大模型与AI应用数据跟踪261114</a><span class="badge orig">原文</span></div><div class="row"><a class="ttl" href="https://mp.weixin.qq.com/s?__biz=MjM5NjM2MzQwMQ==&amp;mid=2650845479&amp;idx=1&amp;sn=eb6d6340483b3ed42dc5d2af0b69f8f4&amp;chksm=bc10c71e0e008ecf302861b918146b796d097a61fd574d13e5ca53e94f9510579d4e368bb57a#rd" target="_blank" rel="noopener">【国联民生AI体验官】豆包「小豆App」实测</a><span class="badge orig">原文</span></div></section><div class="month">2026-11</div><section class="day"><div class="day-h"><span class="d">2026-11-25</span><span class="c">4 篇</span></div><div class="row"><a class="ttl" href="https://mp.weixin.qq.com/s?__biz=MjM5NjM2MzQwMQ==&amp;mid=2650845446&amp;idx=1&amp;sn=5c61fdfc442aa37ba4ae09b7b7be97da&amp;chksm=bcf1c7c161c394dbb7169ee38275396d8d5e806a77bb7ae7bb58861d1634cd25d8db516297ec#rd" target="_blank" rel="noopener">【国联民生AI体验官】GLM-5.4实测：Coding SOTA</a><span class="badge orig">原文</span></div><div class="row"><a class="ttl" href="https://mp.weixin.qq.com/s?__biz=MjM5NjM2MzQwMQ==&amp;mid=2650845416&amp;idx=1&amp;sn=8fe9b3ea1f769f24c6ccff4f6b8fbbb9&amp;chksm=bc5c86007f46a4e4240c0afe5bc42bce9d20ae2c13ceb1640598285b71a0e4bf4327618dce2a#rd" target="_blank" rel="noopener">【国联民生计算机】丢掉幻想，正视现实：再谈国产AI当自强</a><span class="badge orig">原文</span></div><div class="row"><a class="ttl" href="https://mp.weixin.qq.com/s?__biz=MjM5NjM2MzQwMQ==&amp;mid=2650845391&amp;idx=1&amp;sn=a6cc52c1922b098bd985389a13116bc3" target="_blank" rel="noopener">大模型的下一站：共话AI应用之巅论坛邀请</a><span class="badge orig">原文</span></div><div class="row"><a class="ttl" href="https://mp.weixin.qq.com/s?__biz=MjM5NjM2MzQwMQ==&amp;mid=2650845391&amp;idx=2&amp;sn=154fc1e82ad6a68393b8a24be8d21d1b&amp;chksm=bc7216d8a91fc20e68c597d99b2248a6483e547637e857d274308b5b31fb35098ab4bee29d1c#rd" target="_blank" rel="noopener">【国联民生AI体验官】我们用11款主流模型生成年度策略论坛邀请函</a><span class="badge orig">原文</span></div></section><section class="day"><div class="day-h"><span class="d">2026-11-18</span><span class="c">4 篇</span></div><div class="row"><a class="ttl" href="https://mp.weixin.qq.com/s?__biz=MjM5NjM2MzQwMQ==&amp;mid=2650845348&amp;idx=1&amp;sn=a660f216ff483dcb8deed864e72dc601" target="_blank" rel="noopener">【国联民生AI体验官】豆包App「地图找店」实测</a><span class="badge orig">原文</span></div><div class="row"><a class="ttl" href="https://mp.weixin.qq.com/s?__biz=MjM5NjM2MzQwMQ==&amp;mid=2650845347&amp;idx=1&amp;sn=40d3181c41f685121a3c83b05c176d82" target="_blank" rel="noopener">【国联民生AI体验官】Hy4 flash实测</a><span class="badge orig">原文</span></div><div class="row"><a class="ttl" href="https://www.baidu.com/s?wd=%E3%80%90%E5%9B%BD%E8%81%94%E6%B0%91%E7%94%9FAI%E4%BD%93%E9%AA%8C%E5%AE%98%E3%80%91Qwen4-Max%E5%AE%9E%E6%B5%8B" target="_blank" rel="noopener">【国联民生AI体验官】Qwen4-Max实测</a><span class="badge srch">检索</span></div><div class="row"><a class="ttl" href="https://mp.weixin.qq.com/s?__biz=MjM5NjM2MzQwMQ==&amp;mid=2650845252&amp;idx=1&amp;sn=ccc8de89d0b8984d9fb01c100f0b2561" target="_blank" rel="noopener">【国联民生计算机】具身智能：大模型的下一站</a><span class="badge orig">原文</span></div></section><section class="day"><div class="day-h"><span class="d">2026-11-16</span><span class="c">7 篇</span></div><div class="row"><a class="ttl" href="https://mp.weixin.qq.com/s?__biz=MjM5NjM2MzQwMQ==&amp;mid=2650845239&amp;idx=1&amp;sn=4b80f258f07bb9cbfa6c8c9f8be468e4" target="_blank" rel="noopener">东阳光深度报告：AI在“东”方，算出“阳光” | 国联民生通信 &amp; 计算机</a><span class="badge orig">原文</span></div><div class="row"><a class="ttl" href="https://mp.weixin.qq.com/s?__biz=MjM5NjM2MzQwMQ==&amp;mid=2650845237&amp;idx=1&amp;sn=c68464b14f4ca80dda30970a676c60be&amp;chksm=bc854834e7c009405bbffd7ed3bee8d72c42c6e4ffbd79cb0da4b0ad887518ceb6441ccc3509#rd" target="_blank" rel="noopener">【国联民生计算机】国产AI当自强</a><span class="badge orig">原文</span></div><div class="row"><a class="ttl" href="https://mp.weixin.qq.com/s?__biz=MjM5NjM2MzQwMQ==&amp;mid=2650845218&amp;idx=1&amp;sn=e60f4dfb67bde8aa7d6bdb8e3a5877bc" target="_blank" rel="noopener">【国联民生计算机】具身大脑的“Astra拐点”：从T链到O链</a><span class="badge orig">原文</span></div><div class="row"><a class="ttl" href="https://mp.weixin.qq.com/s?__biz=MjM5NjM2MzQwMQ==&amp;mid=2650845205&amp;idx=1&amp;sn=cc0d33ebb2a194f1692484b4cf13ba95&amp;chksm=bc58a1a4b3a69df361d7339f480af49261ba3c8c42f05a241d18df4d168e33426e7bacb55778#rd" target="_blank" rel="noopener">【国联民生计算机】45页PPT看懂Anthropic招股说明书</a><span class="badge orig">原文</span></div><div class="row"><a class="ttl" href="https://mp.weixin.qq.com/s?__biz=MjM5NjM2MzQwMQ==&amp;mid=2650845092&amp;idx=1&amp;sn=e6da97d6572e80c9d13650a8f71ed655" target="_blank" rel="noopener">海外安全七大领军公司深度研究｜国联民生计算机</a><span class="badge orig">原文</span></div><div class="row"><a class="ttl" href="https://mp.weixin.qq.com/s?__biz=MjM5NjM2MzQwMQ==&amp;mid=2650845091&amp;idx=1&amp;sn=d83644a1a67a698ac0f34389dc768ca3" target="_blank" rel="noopener">【国联民生计算机】计算机反弹重点关注的方向</a><span class="badge orig">原文</span></div><div class="row"><a class="ttl" href="https://mp.weixin.qq.com/s?__biz=MjM5NjM2MzQwMQ==&amp;mid=2650845030&amp;idx=1&amp;sn=2d3b3df8f312e3f902e346b3a386ea00" target="_blank" rel="noopener">【国联民生计算机】个人Agent或成巨头“兵家必争”入口</a><span class="badge orig">原文</span></div></section><div class="month">2026-10</div><section class="day"><div class="day-h"><span class="d">2026-10-17</span><span class="c">13 篇</span></div><div class="row"><a class="ttl" href="https://mp.weixin.qq.com/s?__biz=MjM5NjM2MzQwMQ==&amp;mid=2650845017&amp;idx=1&amp;sn=6d11916be9adfa951bb19233cac87c24" target="_blank" rel="noopener">深度：大模型时代网安战略地位空前｜国联民生计算机</a><span class="badge orig">原文</span></div><div class="row"><a class="ttl" href="https://mp.weixin.qq.com/s?__biz=MjM5NjM2MzQwMQ==&amp;mid=2650844971&amp;idx=1&amp;sn=5c0ded3c3efad96c3fff5d604546b5dc" target="_blank" rel="noopener">【国联民生计算机】国产大模型开始新一轮升级潮</a><span class="badge orig">原文</span></div><div class="row"><a class="ttl" href="https://www.baidu.com/s?wd=%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD%E5%8D%8A%E6%9C%88%E5%88%8A%E7%AC%AC186%E6%9C%9F%EF%BC%882026.10.10%EF%BC%89" target="_blank" rel="noopener">人工智能半月刊第186期（2026.10.10）</a><span class="badge srch">检索</span></div><div class="row"><a class="ttl" href="https://mp.weixin.qq.com/s?__biz=MjM5NjM2MzQwMQ==&amp;mid=2650844956&amp;idx=2&amp;sn=43fda03a40606c4545bea9def7d5e448" target="_blank" rel="noopener">【国联民生计算机】国内外大模型与AI应用数据跟踪260930</a><span class="badge orig">原文</span></div><div class="row"><a class="ttl" href="https://mp.weixin.qq.com/s?__biz=MjM5NjM2MzQwMQ==&amp;mid=2650844953&amp;idx=1&amp;sn=bcd49288a44a7e15a3d9949079930d67&amp;chksm=bc827909f34287894974af46a38921794669a9a585f3216977ece8ad91e589f9554a94fea0c6#rd" target="_blank" rel="noopener">Token“工厂”深度：打通AI上游到应用的关键｜国联民生计算机</a><span class="badge orig">原文</span></div><div class="row"><a class="ttl" href="https://mp.weixin.qq.com/s?__biz=MjM5NjM2MzQwMQ==&amp;mid=2650844901&amp;idx=1&amp;sn=0502a18d14dd2249456034445cfb417c" target="_blank" rel="noopener">【国联民生计算机】CPU或是个人智能体核心受益方向</a><span class="badge orig">原文</span></div><div class="row"><a class="ttl" href="https://mp.weixin.qq.com/s?__biz=MjM5NjM2MzQwMQ==&amp;mid=2650844896&amp;idx=1&amp;sn=64f00bdadb25072d41a129908b62d71b" target="_blank" rel="noopener">【国联民生AI体验官】同花顺AI体验测评</a><span class="badge orig">原文</span></div><div class="row"><a class="ttl" href="https://www.baidu.com/s?wd=%E3%80%90%E5%9B%BD%E8%81%94%E6%B0%91%E7%94%9F%E8%AE%A1%E7%AE%97%E6%9C%BA%E3%80%91%E8%BF%91%E6%9C%9F%E5%85%A8%E7%90%83%E6%97%97%E8%88%B0%E5%A4%A7%E6%A8%A1%E5%9E%8B%E4%B8%80%E5%BC%A0%E5%9B%BE%E6%A8%AA%E8%AF%84" target="_blank" rel="noopener">【国联民生计算机】近期全球旗舰大模型一张图横评</a><span class="badge srch">检索</span></div><div class="row"><a class="ttl" href="https://mp.weixin.qq.com/s?__biz=MjM5NjM2MzQwMQ==&amp;mid=2650844857&amp;idx=1&amp;sn=345615388c0cc51de98216c71e8a7a55" target="_blank" rel="noopener">【国联民生AI体验官】AI“杀手级应用”的曙光：Muse初体验</a><span class="badge orig">原文</span></div><div class="row"><a class="ttl" href="https://mp.weixin.qq.com/s?__biz=MjM5NjM2MzQwMQ==&amp;mid=2650844837&amp;idx=1&amp;sn=04f54d6141d81a7fc86b86605fb55abd" target="_blank" rel="noopener">【国联民生AI体验官】Kimi金融行业AI解决方案实测</a><span class="badge orig">原文</span></div><div class="row"><a class="ttl" href="https://mp.weixin.qq.com/s?__biz=MjM5NjM2MzQwMQ==&amp;mid=2650844836&amp;idx=1&amp;sn=bbb979b434b1160ab40f16ce4abcd121" target="_blank" rel="noopener">【国联民生计算机】华为全联接大会全透视</a><span class="badge orig">原文</span></div><div class="row"><a class="ttl" href="https://www.baidu.com/s?wd=%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD%E5%8D%8A%E6%9C%88%E5%88%8A%E7%AC%AC185%E6%9C%9F%EF%BC%882026.09.19%EF%BC%89" target="_blank" rel="noopener">人工智能半月刊第185期（2026.09.19）</a><span class="badge srch">检索</span></div><div class="row"><a class="ttl" href="https://www.baidu.com/s?wd=%E3%80%90%E5%9B%BD%E8%81%94%E6%B0%91%E7%94%9F%E8%AE%A1%E7%AE%97%E6%9C%BA%E3%80%91%E5%9B%BD%E5%86%85%E5%A4%96%E5%A4%A7%E6%A8%A1%E5%9E%8B%E4%B8%8EAI%E5%BA%94%E7%94%A8%E6%95%B0%E6%8D%AE%E8%B7%9F%E8%B8%AA260919" target="_blank" rel="noopener">【国联民生计算机】国内外大模型与AI应用数据跟踪260919</a><span class="badge srch">检索</span></div></section><div class="month">2026-09</div><section class="day"><div class="day-h"><span class="d">2026-09-30</span><span class="c">5 篇</span></div><div class="row"><a class="ttl" href="https://mp.weixin.qq.com/s?__biz=MjM5NjM2MzQwMQ==&amp;mid=2650844752&amp;idx=1&amp;sn=9eea724ff1bed67f67d10ed4d5fcdee9&amp;chksm=bc1918dd669e58ad5f40ed9e708344ed96df5b509dc5e9f64a71309d6d608fce7861afe3b1d3#rd" target="_blank" rel="noopener">【国联民生计算机】从浪潮定增看超节点、液冷、存算一体三大机遇</a><span class="badge orig">原文</span></div><div class="row"><a class="ttl" href="https://mp.weixin.qq.com/s?__biz=MjM5NjM2MzQwMQ==&amp;mid=2650844715&amp;idx=1&amp;sn=d1996e1d0d6b69141cfd867078837827&amp;chksm=bcbd26a6883d582ca08a57a06ce716ea3cbd4443943386b7b367fdfdfdf1bc6df714a5a63faf#rd" target="_blank" rel="noopener">星环科技深度：AI软件的“寒武纪时代”｜国联民生计算机</a><span class="badge orig">原文</span></div><div class="row"><a class="ttl" href="https://mp.weixin.qq.com/s?__biz=MjM5NjM2MzQwMQ==&amp;mid=2650844694&amp;idx=1&amp;sn=3d124580b15cbbc6eee285fed809cd1a" target="_blank" rel="noopener">【小吕说AI】“芯”战奇兵：昇腾、寒武纪、超节点与韬定律</a><span class="badge orig">原文</span></div><div class="row"><a class="ttl" href="https://mp.weixin.qq.com/s?__biz=MjM5NjM2MzQwMQ==&amp;mid=2650844520&amp;idx=1&amp;sn=775fb740ca97106099deec93a245d1c0&amp;chksm=bc8eb805d14f6a3c20569ce0291150c7072ae88cb7e01e235f090ade9c13a4ecf92661cb7d9c#rd" target="_blank" rel="noopener">【国联民生计算机】AI投资重新聚焦大模型智能上界</a><span class="badge orig">原文</span></div><div class="row"><a class="ttl" href="https://www.baidu.com/s?wd=%E3%80%90%E5%9B%BD%E8%81%94%E6%B0%91%E7%94%9F%E8%AE%A1%E7%AE%97%E6%9C%BA%E3%80%91%E2%80%85%E6%B1%89%E6%9C%94%E7%A7%91%E6%8A%80%E6%B7%B1%E5%BA%A6%EF%BC%9A%E2%80%9C%E6%B1%89%E6%9C%942.0%E2%80%9D%E5%A4%A7%E5%B9%95%E6%8B%89%E5%BC%80%EF%BC%8C%E5%85%A8%E7%90%83AI%E9%9B%B6%E5%94%AE%E9%BE%99%E5%A4%B4%E5%86%89%E5%86%89%E5%8D%87%E8%B5%B7" target="_blank" rel="noopener">【国联民生计算机】 汉朔科技深度：“汉朔2.0”大幕拉开，全球AI零售龙头冉冉升起</a><span class="badge srch">检索</span></div></section>
+<div class="month">2026-12</div><section class="day"><div class="day-h"><span class="d">2026-12-28</span><span class="c">2 篇</span></div><div class="row"><a class="ttl" href="https://mp.weixin.qq.com/s?__biz=MjM5NjM2MzQwMQ==&amp;mid=2650846218&amp;idx=1&amp;sn=29f60ce678b5bd3faf58bce18d91d1f3&amp;chksm=bc09cedc77278cefa638a17a602a217408b06b2369423b259daa3241ff730af00ab81b916df4#rd" target="_blank" rel="noopener">【国联民生计算机】AI时代，CEaaS或成为大国攻防重要组成部分</a><span class="badge orig">原文</span></div><div class="row"><a class="ttl" href="https://mp.weixin.qq.com/s?__biz=MjM5NjM2MzQwMQ==&amp;mid=2650846213&amp;idx=1&amp;sn=7b887599044708e2949b01e01462ceb5&amp;chksm=bcd27b83bebb35e51b0dbdcf1a8335ae0d05bccdc994c89d72d1bff192fd58d902d5975b7c17#rd" target="_blank" rel="noopener">【国联民生计算机】从银企互联安全事件看AI时代的企业安全</a><span class="badge orig">原文</span></div></section><section class="day"><div class="day-h"><span class="d">2026-12-27</span><span class="c">1 篇</span></div><div class="row"><a class="ttl" href="https://www.baidu.com/s?wd=%E5%8D%8E%E4%B8%BA%E6%98%87%E8%85%BE%2B%E6%A8%A1%E7%AE%97%E5%8D%8F%E5%90%8C%E7%B3%BB%E5%88%97%E6%B7%B1%E5%BA%A6%EF%BC%9A%E4%BB%8E%E7%94%9F%E4%BA%A7%E7%BA%A7%E6%8E%A8%E7%90%86%E5%88%B0%E9%A2%84%E8%AE%AD%E7%BB%83%E9%AA%8C%E8%AF%81%EF%BD%9C%E5%9B%BD%E8%81%94%E6%B0%91%E7%94%9F%E8%AE%A1%E7%AE%97%E6%9C%BA" target="_blank" rel="noopener">华为昇腾+模算协同系列深度：从生产级推理到预训练验证｜国联民生计算机</a><span class="badge srch">检索</span></div></section><section class="day"><div class="day-h"><span class="d">2026-12-21</span><span class="c">1 篇</span></div><div class="row"><a class="ttl" href="https://mp.weixin.qq.com/s?__biz=MjM5NjM2MzQwMQ==&amp;mid=2650846201&amp;idx=1&amp;sn=5d3fd645e801eccb027d05fe8cfea8bd&amp;chksm=bc529b8e3dc5de4d91afb34d3688580644199317e308600d767b290986d656cccbb5978c4cbd#rd" target="_blank" rel="noopener">【国联民生计算机】OpenAI 催化具身智能加速跃过从 0 到 1 的拐点</a><span class="badge orig">原文</span></div></section><section class="day"><div class="day-h"><span class="d">2026-12-15</span><span class="c">1 篇</span></div><div class="row"><a class="ttl" href="https://mp.weixin.qq.com/s?__biz=MjM5NjM2MzQwMQ==&amp;mid=2650846104&amp;idx=1&amp;sn=d0b85c388d2cbd4a021ef7825e14e6e8&amp;chksm=bc111ab9f7d1aace8978c5b620410765d75e8d81e56b787688a956d40f03abb3acf926e360c2#rd" target="_blank" rel="noopener">江苏北人深度：具身智能焊接机器人“皇冠上的明珠”｜国联民生计算机&amp;机械</a><span class="badge orig">原文</span></div></section><section class="day"><div class="day-h"><span class="d">2026-12-14</span><span class="c">2 篇</span></div><div class="row"><a class="ttl" href="https://mp.weixin.qq.com/s?__biz=MjM5NjM2MzQwMQ==&amp;mid=2650845874&amp;idx=1&amp;sn=c5bacedb875393c62a117e3a151fdf52&amp;chksm=bc4ff6d3a55e682bdd28d62450da2404664ca06cf45566f569e71e07736eb632755998e208b3#rd" target="_blank" rel="noopener">【国联民生AI体验官】GPT-6.3 Astra到底怎么样？我们第一时间实测</a><span class="badge orig">原文</span></div><div class="row"><a class="ttl" href="https://mp.weixin.qq.com/s?__biz=MjM5NjM2MzQwMQ==&amp;mid=2650845846&amp;idx=1&amp;sn=c10afbc0552984513bd8ea8a0f285067&amp;chksm=bcd42539e41bd220f2adcdb3d7601980fc31ba6914ab6028839eb15d3723c4bf1ca27cae4c0d#rd" target="_blank" rel="noopener">MiniMax M4:中国模算协同又一里程碑｜国联民生计算机</a><span class="badge orig">原文</span></div></section><section class="day"><div class="day-h"><span class="d">2026-12-13</span><span class="c">2 篇</span></div><div class="row"><a class="ttl" href="https://www.baidu.com/s?wd=%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD%E5%8D%8A%E6%9C%88%E5%88%8A%E7%AC%AC187%E6%9C%9F%EF%BC%882026.12.12%EF%BC%89" target="_blank" rel="noopener">人工智能半月刊第187期（2026.12.12）</a><span class="badge srch">检索</span></div><div class="row"><a class="ttl" href="https://mp.weixin.qq.com/s?__biz=MjM5NjM2MzQwMQ==&amp;mid=2650845794&amp;idx=2&amp;sn=3a24a8e91f269bb0d58930f2a8435e76&amp;chksm=bcc6de669172e971fdf69442b3b0824a9b73a8dc810e317dbb835422c40893730c8bd4299145#rd" target="_blank" rel="noopener">【国联民生计算机】国内外大模型与AI应用数据跟踪261208</a><span class="badge orig">原文</span></div></section><section class="day"><div class="day-h"><span class="d">2026-12-09</span><span class="c">7 篇</span></div><div class="row"><a class="ttl" href="https://mp.weixin.qq.com/s?__biz=MjM5NjM2MzQwMQ==&amp;mid=2650845790&amp;idx=1&amp;sn=54cfe5beba5c63f1363990e5a9eb3be8&amp;chksm=bc18acdd7579d99db061080af3a0545d215232519acafb8e465caaa8b5a53c0215b215033752#rd" target="_blank" rel="noopener">【国联民生计算机】密码体系加速变革，AI 或成金融终端设备更新推手</a><span class="badge orig">原文</span></div><div class="row"><a class="ttl" href="https://mp.weixin.qq.com/s?__biz=MjM5NjM2MzQwMQ==&amp;mid=2650845785&amp;idx=1&amp;sn=153fc95ae1fb369c1a21038da8e0b0c3&amp;chksm=bcd3b75705004b588c38e5e40160d95147fd6a40ac54ecec58b67fe52e2ea7b522b7878400f8#rd" target="_blank" rel="noopener">中国模算协同：“曲率引擎已经吹动了发丝”｜国联民生计算机</a><span class="badge orig">原文</span></div><div class="row"><a class="ttl" href="https://mp.weixin.qq.com/s?__biz=MjM5NjM2MzQwMQ==&amp;mid=2650845742&amp;idx=1&amp;sn=21f45a1ef1c0117479a924e93d4ac527&amp;chksm=bcbfd67956c853c981776b855fd50aa03932d6a31cc44eed33c96531ede7be538fa692707273#rd" target="_blank" rel="noopener">【国联民生计算机】MiniMax M4：119元套餐背后的Token经济账实测对比</a><span class="badge orig">原文</span></div><div class="row"><a class="ttl" href="https://mp.weixin.qq.com/s?__biz=MjM5NjM2MzQwMQ==&amp;mid=2650845731&amp;idx=1&amp;sn=195a1c36327cb8e4833c482f88b13f44&amp;chksm=bcfd6b36efdaa9a4d56a6a2ea375877fb451a00b90ee6b926dd2f6400a210280e4deb2dc2f89#rd" target="_blank" rel="noopener">【国联民生AI体验官】Minimax M4 实测：中国模算协同又一里程碑</a><span class="badge orig">原文</span></div><div class="row"><a class="ttl" href="https://mp.weixin.qq.com/s?__biz=MjM5NjM2MzQwMQ==&amp;mid=2650845673&amp;idx=1&amp;sn=1c71c89ce6ed9f9c40d71dfe52f77a47&amp;chksm=bc4d07aaf5dfa732610c41d7e7f091f11fcd6d69985bb1b3a59f0d9c982fc530f18216f01580#rd" target="_blank" rel="noopener">【国联民生计算机】再谈后量子密码：AI时代的“千年虫”</a><span class="badge orig">原文</span></div><div class="row"><a class="ttl" href="https://mp.weixin.qq.com/s?__biz=MjM5NjM2MzQwMQ==&amp;mid=2650845667&amp;idx=1&amp;sn=e83f01adf78a631b19b54b51e365bc27&amp;chksm=bcf93ba7c4788e2c69d0f7c7b6dfa1fe928df902c1b9e2aeeb30e694cf32a2494e2e2be3c645#rd" target="_blank" rel="noopener">华为昇腾+DeepSeek打造模算协同标杆：国模+国芯走向“推理平权”｜国联民生计算机</a><span class="badge orig">原文</span></div><div class="row"><a class="ttl" href="https://mp.weixin.qq.com/s?__biz=MjM5NjM2MzQwMQ==&amp;mid=2650845663&amp;idx=1&amp;sn=97d12d676c32b76f84708bc71b127813&amp;chksm=bce174e883551704f01827d63c988ac79e1fa460475d89cdfaf00de64c0a182e19b98446e793#rd" target="_blank" rel="noopener">考拉悠然（世界模型开源第一）领导在国联民生计算机论坛上的演讲</a><span class="badge orig">原文</span></div></section><section class="day"><div class="day-h"><span class="d">2026-12-02</span><span class="c">8 篇</span></div><div class="row"><a class="ttl" href="https://mp.weixin.qq.com/s?__biz=MjM5NjM2MzQwMQ==&amp;mid=2650845662&amp;idx=1&amp;sn=6c0d090f4c5e3c3b6bf9dcba3410e09f&amp;chksm=bc540de4e018594a7c81dcea84406441aa97ca0cc275b2033f03faa3aa3de9ea0fa947014a3c#rd" target="_blank" rel="noopener">【国联民生计算机】云天励飞领导在国联民生策略会的演讲</a><span class="badge orig">原文</span></div><div class="row"><a class="ttl" href="https://mp.weixin.qq.com/s?__biz=MjM5NjM2MzQwMQ==&amp;mid=2650845636&amp;idx=1&amp;sn=458b6ed58c0fa7c7e7ef4a1ae783858d&amp;chksm=bca26593fd853f76d9d41fa83b8aca60cb97f904732431b826eecdac8d655b8283f1492eaea0#rd" target="_blank" rel="noopener">江苏北人具身智能负责人在国联民生策略会的演讲</a><span class="badge orig">原文</span></div><div class="row"><a class="ttl" href="https://mp.weixin.qq.com/s?__biz=MjM5NjM2MzQwMQ==&amp;mid=2650845630&amp;idx=1&amp;sn=ba1396f11d5912ae0b7788fd181eff05&amp;chksm=bc17d34f2f02ed8bf9a315063b6719c27a0fce33c6bcec6494570141d7230d962bb740841902#rd" target="_blank" rel="noopener">前字节跳动OHAYOO负责人、光环鲲维创始人在国联民生策略会的演讲</a><span class="badge orig">原文</span></div><div class="row"><a class="ttl" href="https://mp.weixin.qq.com/s?__biz=MjM5NjM2MzQwMQ==&amp;mid=2650845544&amp;idx=1&amp;sn=41b65d9af423550d532c400b0eda1a29&amp;chksm=bc04f081b9551a426b4559944f354415f2d89dff45e804f8a84d15d82dea553f1504ac1d38a6#rd" target="_blank" rel="noopener">优博讯深度：华为基座低估高增，从端侧AI迈向全球机器人大浪潮｜国联民生计算机</a><span class="badge orig">原文</span></div><div class="row"><a class="ttl" href="https://mp.weixin.qq.com/s?__biz=MjM5NjM2MzQwMQ==&amp;mid=2650845515&amp;idx=1&amp;sn=7a56a653bce7c8c255a53907a9bf38fb&amp;chksm=bc56155909780ce64606b5b67b960bd2a5c11f63af1d62fc03e8232d36d22459b7d2eadc17c5#rd" target="_blank" rel="noopener">第三次强调国产AI当自强：华为昇腾、寒武纪与模算协同｜国联民生计算机</a><span class="badge orig">原文</span></div><div class="row"><a class="ttl" href="https://www.baidu.com/s?wd=%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD%E5%8D%8A%E6%9C%88%E5%88%8A%E7%AC%AC186%E6%9C%9F%EF%BC%882026.11.26%EF%BC%89" target="_blank" rel="noopener">人工智能半月刊第186期（2026.11.26）</a><span class="badge srch">检索</span></div><div class="row"><a class="ttl" href="https://mp.weixin.qq.com/s?__biz=MjM5NjM2MzQwMQ==&amp;mid=2650845485&amp;idx=2&amp;sn=0f891f310028e8a7e3d84a1224c2d3b6&amp;chksm=bc215a6b17ce402d2779123d061c0c5aed19f217b64abd25903687817108838d668665881d36#rd" target="_blank" rel="noopener">【国联民生计算机】国内外大模型与AI应用数据跟踪261114</a><span class="badge orig">原文</span></div><div class="row"><a class="ttl" href="https://mp.weixin.qq.com/s?__biz=MjM5NjM2MzQwMQ==&amp;mid=2650845479&amp;idx=1&amp;sn=eb6d6340483b3ed42dc5d2af0b69f8f4&amp;chksm=bc10c71e0e008ecf302861b918146b796d097a61fd574d13e5ca53e94f9510579d4e368bb57a#rd" target="_blank" rel="noopener">【国联民生AI体验官】豆包「小豆App」实测</a><span class="badge orig">原文</span></div></section><div class="month">2026-11</div><section class="day"><div class="day-h"><span class="d">2026-11-25</span><span class="c">4 篇</span></div><div class="row"><a class="ttl" href="https://mp.weixin.qq.com/s?__biz=MjM5NjM2MzQwMQ==&amp;mid=2650845446&amp;idx=1&amp;sn=5c61fdfc442aa37ba4ae09b7b7be97da&amp;chksm=bcf1c7c161c394dbb7169ee38275396d8d5e806a77bb7ae7bb58861d1634cd25d8db516297ec#rd" target="_blank" rel="noopener">【国联民生AI体验官】GLM-5.4实测：Coding SOTA</a><span class="badge orig">原文</span></div><div class="row"><a class="ttl" href="https://mp.weixin.qq.com/s?__biz=MjM5NjM2MzQwMQ==&amp;mid=2650845416&amp;idx=1&amp;sn=8fe9b3ea1f769f24c6ccff4f6b8fbbb9&amp;chksm=bc5c86007f46a4e4240c0afe5bc42bce9d20ae2c13ceb1640598285b71a0e4bf4327618dce2a#rd" target="_blank" rel="noopener">【国联民生计算机】丢掉幻想，正视现实：再谈国产AI当自强</a><span class="badge orig">原文</span></div><div class="row"><a class="ttl" href="https://mp.weixin.qq.com/s?__biz=MjM5NjM2MzQwMQ==&amp;mid=2650845391&amp;idx=1&amp;sn=a6cc52c1922b098bd985389a13116bc3" target="_blank" rel="noopener">大模型的下一站：共话AI应用之巅论坛邀请</a><span class="badge orig">原文</span></div><div class="row"><a class="ttl" href="https://mp.weixin.qq.com/s?__biz=MjM5NjM2MzQwMQ==&amp;mid=2650845391&amp;idx=2&amp;sn=154fc1e82ad6a68393b8a24be8d21d1b&amp;chksm=bc7216d8a91fc20e68c597d99b2248a6483e547637e857d274308b5b31fb35098ab4bee29d1c#rd" target="_blank" rel="noopener">【国联民生AI体验官】我们用11款主流模型生成年度策略论坛邀请函</a><span class="badge orig">原文</span></div></section><section class="day"><div class="day-h"><span class="d">2026-11-18</span><span class="c">4 篇</span></div><div class="row"><a class="ttl" href="https://mp.weixin.qq.com/s?__biz=MjM5NjM2MzQwMQ==&amp;mid=2650845348&amp;idx=1&amp;sn=a660f216ff483dcb8deed864e72dc601" target="_blank" rel="noopener">【国联民生AI体验官】豆包App「地图找店」实测</a><span class="badge orig">原文</span></div><div class="row"><a class="ttl" href="https://mp.weixin.qq.com/s?__biz=MjM5NjM2MzQwMQ==&amp;mid=2650845347&amp;idx=1&amp;sn=40d3181c41f685121a3c83b05c176d82" target="_blank" rel="noopener">【国联民生AI体验官】Hy4 flash实测</a><span class="badge orig">原文</span></div><div class="row"><a class="ttl" href="https://mp.weixin.qq.com/s?__biz=MjM5NjM2MzQwMQ==&amp;mid=2650845347&amp;idx=2&amp;sn=366510c31c37c25ee4e22b2b6ff9786b&amp;chksm=bc3c89e25a3e9863ea3faf85322669ce4413b13aaca319c36a9d55652fb71d3f8d17cd65812f#rd" target="_blank" rel="noopener">【国联民生AI体验官】Qwen4-Max实测</a><span class="badge orig">原文</span></div><div class="row"><a class="ttl" href="https://mp.weixin.qq.com/s?__biz=MjM5NjM2MzQwMQ==&amp;mid=2650845252&amp;idx=1&amp;sn=ccc8de89d0b8984d9fb01c100f0b2561" target="_blank" rel="noopener">【国联民生计算机】具身智能：大模型的下一站</a><span class="badge orig">原文</span></div></section><section class="day"><div class="day-h"><span class="d">2026-11-16</span><span class="c">7 篇</span></div><div class="row"><a class="ttl" href="https://mp.weixin.qq.com/s?__biz=MjM5NjM2MzQwMQ==&amp;mid=2650845239&amp;idx=1&amp;sn=4b80f258f07bb9cbfa6c8c9f8be468e4" target="_blank" rel="noopener">东阳光深度报告：AI在“东”方，算出“阳光” | 国联民生通信 &amp; 计算机</a><span class="badge orig">原文</span></div><div class="row"><a class="ttl" href="https://mp.weixin.qq.com/s?__biz=MjM5NjM2MzQwMQ==&amp;mid=2650845237&amp;idx=1&amp;sn=c68464b14f4ca80dda30970a676c60be&amp;chksm=bc854834e7c009405bbffd7ed3bee8d72c42c6e4ffbd79cb0da4b0ad887518ceb6441ccc3509#rd" target="_blank" rel="noopener">【国联民生计算机】国产AI当自强</a><span class="badge orig">原文</span></div><div class="row"><a class="ttl" href="https://mp.weixin.qq.com/s?__biz=MjM5NjM2MzQwMQ==&amp;mid=2650845218&amp;idx=1&amp;sn=e60f4dfb67bde8aa7d6bdb8e3a5877bc" target="_blank" rel="noopener">【国联民生计算机】具身大脑的“Astra拐点”：从T链到O链</a><span class="badge orig">原文</span></div><div class="row"><a class="ttl" href="https://mp.weixin.qq.com/s?__biz=MjM5NjM2MzQwMQ==&amp;mid=2650845205&amp;idx=1&amp;sn=cc0d33ebb2a194f1692484b4cf13ba95&amp;chksm=bc58a1a4b3a69df361d7339f480af49261ba3c8c42f05a241d18df4d168e33426e7bacb55778#rd" target="_blank" rel="noopener">【国联民生计算机】45页PPT看懂Anthropic招股说明书</a><span class="badge orig">原文</span></div><div class="row"><a class="ttl" href="https://mp.weixin.qq.com/s?__biz=MjM5NjM2MzQwMQ==&amp;mid=2650845092&amp;idx=1&amp;sn=e6da97d6572e80c9d13650a8f71ed655" target="_blank" rel="noopener">海外安全七大领军公司深度研究｜国联民生计算机</a><span class="badge orig">原文</span></div><div class="row"><a class="ttl" href="https://mp.weixin.qq.com/s?__biz=MjM5NjM2MzQwMQ==&amp;mid=2650845091&amp;idx=1&amp;sn=d83644a1a67a698ac0f34389dc768ca3" target="_blank" rel="noopener">【国联民生计算机】计算机反弹重点关注的方向</a><span class="badge orig">原文</span></div><div class="row"><a class="ttl" href="https://mp.weixin.qq.com/s?__biz=MjM5NjM2MzQwMQ==&amp;mid=2650845030&amp;idx=1&amp;sn=2d3b3df8f312e3f902e346b3a386ea00" target="_blank" rel="noopener">【国联民生计算机】个人Agent或成巨头“兵家必争”入口</a><span class="badge orig">原文</span></div></section><div class="month">2026-10</div><section class="day"><div class="day-h"><span class="d">2026-10-17</span><span class="c">13 篇</span></div><div class="row"><a class="ttl" href="https://mp.weixin.qq.com/s?__biz=MjM5NjM2MzQwMQ==&amp;mid=2650845017&amp;idx=1&amp;sn=6d11916be9adfa951bb19233cac87c24" target="_blank" rel="noopener">深度：大模型时代网安战略地位空前｜国联民生计算机</a><span class="badge orig">原文</span></div><div class="row"><a class="ttl" href="https://mp.weixin.qq.com/s?__biz=MjM5NjM2MzQwMQ==&amp;mid=2650844971&amp;idx=1&amp;sn=5c0ded3c3efad96c3fff5d604546b5dc" target="_blank" rel="noopener">【国联民生计算机】国产大模型开始新一轮升级潮</a><span class="badge orig">原文</span></div><div class="row"><a class="ttl" href="https://www.baidu.com/s?wd=%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD%E5%8D%8A%E6%9C%88%E5%88%8A%E7%AC%AC186%E6%9C%9F%EF%BC%882026.10.10%EF%BC%89" target="_blank" rel="noopener">人工智能半月刊第186期（2026.10.10）</a><span class="badge srch">检索</span></div><div class="row"><a class="ttl" href="https://mp.weixin.qq.com/s?__biz=MjM5NjM2MzQwMQ==&amp;mid=2650844956&amp;idx=2&amp;sn=43fda03a40606c4545bea9def7d5e448" target="_blank" rel="noopener">【国联民生计算机】国内外大模型与AI应用数据跟踪260930</a><span class="badge orig">原文</span></div><div class="row"><a class="ttl" href="https://mp.weixin.qq.com/s?__biz=MjM5NjM2MzQwMQ==&amp;mid=2650844953&amp;idx=1&amp;sn=bcd49288a44a7e15a3d9949079930d67&amp;chksm=bc827909f34287894974af46a38921794669a9a585f3216977ece8ad91e589f9554a94fea0c6#rd" target="_blank" rel="noopener">Token“工厂”深度：打通AI上游到应用的关键｜国联民生计算机</a><span class="badge orig">原文</span></div><div class="row"><a class="ttl" href="https://mp.weixin.qq.com/s?__biz=MjM5NjM2MzQwMQ==&amp;mid=2650844901&amp;idx=1&amp;sn=0502a18d14dd2249456034445cfb417c" target="_blank" rel="noopener">【国联民生计算机】CPU或是个人智能体核心受益方向</a><span class="badge orig">原文</span></div><div class="row"><a class="ttl" href="https://mp.weixin.qq.com/s?__biz=MjM5NjM2MzQwMQ==&amp;mid=2650844896&amp;idx=1&amp;sn=64f00bdadb25072d41a129908b62d71b" target="_blank" rel="noopener">【国联民生AI体验官】同花顺AI体验测评</a><span class="badge orig">原文</span></div><div class="row"><a class="ttl" href="https://www.baidu.com/s?wd=%E3%80%90%E5%9B%BD%E8%81%94%E6%B0%91%E7%94%9F%E8%AE%A1%E7%AE%97%E6%9C%BA%E3%80%91%E8%BF%91%E6%9C%9F%E5%85%A8%E7%90%83%E6%97%97%E8%88%B0%E5%A4%A7%E6%A8%A1%E5%9E%8B%E4%B8%80%E5%BC%A0%E5%9B%BE%E6%A8%AA%E8%AF%84" target="_blank" rel="noopener">【国联民生计算机】近期全球旗舰大模型一张图横评</a><span class="badge srch">检索</span></div><div class="row"><a class="ttl" href="https://mp.weixin.qq.com/s?__biz=MjM5NjM2MzQwMQ==&amp;mid=2650844857&amp;idx=1&amp;sn=345615388c0cc51de98216c71e8a7a55" target="_blank" rel="noopener">【国联民生AI体验官】AI“杀手级应用”的曙光：Muse初体验</a><span class="badge orig">原文</span></div><div class="row"><a class="ttl" href="https://mp.weixin.qq.com/s?__biz=MjM5NjM2MzQwMQ==&amp;mid=2650844837&amp;idx=1&amp;sn=04f54d6141d81a7fc86b86605fb55abd" target="_blank" rel="noopener">【国联民生AI体验官】Kimi金融行业AI解决方案实测</a><span class="badge orig">原文</span></div><div class="row"><a class="ttl" href="https://mp.weixin.qq.com/s?__biz=MjM5NjM2MzQwMQ==&amp;mid=2650844836&amp;idx=1&amp;sn=bbb979b434b1160ab40f16ce4abcd121" target="_blank" rel="noopener">【国联民生计算机】华为全联接大会全透视</a><span class="badge orig">原文</span></div><div class="row"><a class="ttl" href="https://www.baidu.com/s?wd=%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD%E5%8D%8A%E6%9C%88%E5%88%8A%E7%AC%AC185%E6%9C%9F%EF%BC%882026.09.19%EF%BC%89" target="_blank" rel="noopener">人工智能半月刊第185期（2026.09.19）</a><span class="badge srch">检索</span></div><div class="row"><a class="ttl" href="https://www.baidu.com/s?wd=%E3%80%90%E5%9B%BD%E8%81%94%E6%B0%91%E7%94%9F%E8%AE%A1%E7%AE%97%E6%9C%BA%E3%80%91%E5%9B%BD%E5%86%85%E5%A4%96%E5%A4%A7%E6%A8%A1%E5%9E%8B%E4%B8%8EAI%E5%BA%94%E7%94%A8%E6%95%B0%E6%8D%AE%E8%B7%9F%E8%B8%AA260919" target="_blank" rel="noopener">【国联民生计算机】国内外大模型与AI应用数据跟踪260919</a><span class="badge srch">检索</span></div></section><div class="month">2026-09</div><section class="day"><div class="day-h"><span class="d">2026-09-30</span><span class="c">5 篇</span></div><div class="row"><a class="ttl" href="https://mp.weixin.qq.com/s?__biz=MjM5NjM2MzQwMQ==&amp;mid=2650844752&amp;idx=1&amp;sn=9eea724ff1bed67f67d10ed4d5fcdee9&amp;chksm=bc1918dd669e58ad5f40ed9e708344ed96df5b509dc5e9f64a71309d6d608fce7861afe3b1d3#rd" target="_blank" rel="noopener">【国联民生计算机】从浪潮定增看超节点、液冷、存算一体三大机遇</a><span class="badge orig">原文</span></div><div class="row"><a class="ttl" href="https://mp.weixin.qq.com/s?__biz=MjM5NjM2MzQwMQ==&amp;mid=2650844715&amp;idx=1&amp;sn=d1996e1d0d6b69141cfd867078837827&amp;chksm=bcbd26a6883d582ca08a57a06ce716ea3cbd4443943386b7b367fdfdfdf1bc6df714a5a63faf#rd" target="_blank" rel="noopener">星环科技深度：AI软件的“寒武纪时代”｜国联民生计算机</a><span class="badge orig">原文</span></div><div class="row"><a class="ttl" href="https://mp.weixin.qq.com/s?__biz=MjM5NjM2MzQwMQ==&amp;mid=2650844694&amp;idx=1&amp;sn=3d124580b15cbbc6eee285fed809cd1a" target="_blank" rel="noopener">【小吕说AI】“芯”战奇兵：昇腾、寒武纪、超节点与韬定律</a><span class="badge orig">原文</span></div><div class="row"><a class="ttl" href="https://mp.weixin.qq.com/s?__biz=MjM5NjM2MzQwMQ==&amp;mid=2650844520&amp;idx=1&amp;sn=775fb740ca97106099deec93a245d1c0&amp;chksm=bc8eb805d14f6a3c20569ce0291150c7072ae88cb7e01e235f090ade9c13a4ecf92661cb7d9c#rd" target="_blank" rel="noopener">【国联民生计算机】AI投资重新聚焦大模型智能上界</a><span class="badge orig">原文</span></div><div class="row"><a class="ttl" href="https://mp.weixin.qq.com/s?__biz=MjM5NjM2MzQwMQ==&amp;mid=2650844492&amp;idx=1&amp;sn=e79207448ec00adf60626dbb27fa2145&amp;chksm=bc41bc9ab7e31d13d57be9e544c63c96b2e31adde019b2527b12f8419aacda3bf350065e8eff#rd" target="_blank" rel="noopener">【国联民生计算机】 汉朔科技深度：“汉朔2.0”大幕拉开，全球AI零售龙头冉冉升起</a><span class="badge orig">原文</span></div></section>
 <footer>
 · 每天定时抓取镜像站标题流，按标题去重累积，保留最近3个月。<br>
 · 日期为镜像站相对时间折算（如"3天前""1月前"），仅供排序参考。<br>
